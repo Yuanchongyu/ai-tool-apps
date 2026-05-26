@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LinkedIn Bio Generator | AI Tool Apps</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <a href="index.html" class="nav-brand">AI Tool Apps</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="cover-letter.html">Cover Letter</a></li>
+      <li><a href="linkedin-bio.html" class="active">LinkedIn Bio</a></li>
+      <li><a href="cold-email.html">Cold Email</a></li>
+    </ul>
+  </nav>
+
+  <main class="container">
+    <div class="page-header">
+      <h1>LinkedIn Bio Generator</h1>
+      <p class="subtitle">Create a compelling LinkedIn About section that gets you noticed by recruiters and connections.</p>
+    </div>
+
+    <div class="form-card">
+      <div class="form-group">
+        <label for="fullName">Full Name</label>
+        <input type="text" id="fullName" placeholder="e.g., Sarah Johnson" />
+      </div>
+
+      <div class="form-group">
+        <label for="jobTitle">Current Job Title</label>
+        <input type="text" id="jobTitle" placeholder="e.g., Senior Product Manager" />
+      </div>
+
+      <div class="form-group">
+        <label for="industry">Industry / Specialty</label>
+        <input type="text" id="industry" placeholder="e.g., B2B SaaS, FinTech, Healthcare" />
+      </div>
+
+      <div class="form-group">
+        <label for="skills">Key Skills / Achievements</label>
+        <textarea id="skills" rows="4" placeholder="e.g., 5 years in SaaS sales, closed $2M in ARR, built a team of 10"></textarea>
+      </div>
+
+      <button class="generate-btn" id="generateBtn" onclick="generateBio()">
+        <span class="btn-text">Generate LinkedIn Bio</span>
+        <span class="spinner" id="spinner" style="display:none;"></span>
+      </button>
+    </div>
+
+    <div class="result-section" id="resultSection" style="display:none;">
+      <div class="result-header">
+        <h3>Your LinkedIn About Section</h3>
+        <button class="copy-btn" onclick="copyResult()">Copy to Clipboard</button>
+      </div>
+      <div class="result-text" id="resultText"></div>
+
+      <div class="affiliate-section">
+        <h3 class="affiliate-title">Build Your Personal Brand</h3>
+        <div class="affiliate-grid">
+          <div class="affiliate-card">
+            <h4>Notion</h4>
+            <p>Build your personal brand system. Templates for networking, outreach, and career tracking.</p>
+            <a href="NOTION_AFFILIATE_LINK" target="_blank" class="affiliate-btn">Get Notion Free &rarr;</a>
+          </div>
+          <div class="affiliate-card">
+            <h4>Descript</h4>
+            <p>Create a standout video introduction for your LinkedIn profile.</p>
+            <a href="DESCRIPT_AFFILIATE_LINK" target="_blank" class="affiliate-btn">Try Descript Free &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>&copy; 2024 AI Tool Apps. Powered by Gemini AI.</p>
+  </footer>
+
+  <script>
+    const GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=AIzaSyA2biR9mJGY4K_W5SdNbhgO_MKCQz4-w8g';
+
+    async function generateBio() {
+      const fullName = document.getElementById('fullName').value.trim();
+      const jobTitle = document.getElementById('jobTitle').value.trim();
+      const industry = document.getElementById('industry').value.trim();
+      const skills = document.getElementById('skills').value.trim();
+
+      if (!fullName || !jobTitle || !industry || !skills) {
+        alert('Please fill in all fields before generating.');
+        return;
+      }
+
+      const btn = document.getElementById('generateBtn');
+      const btnText = btn.querySelector('.btn-text');
+      const spinner = document.getElementById('spinner');
+
+      btn.disabled = true;
+      btnText.textContent = 'Generating...';
+      spinner.style.display = 'inline-block';
+
+      const prompt = `Write a compelling LinkedIn About section for ${fullName}, a ${jobTitle} in ${industry}. Key highlights: ${skills}. Keep it under 220 words, first-person voice, professional but personable. No generic buzzwords.`;
+
+      try {
+        const response = await fetch(GEMINI_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }]
+          })
+        });
+
+        if (!response.ok) throw new Error(`API error: ${response.status}`);
+
+        const data = await response.json();
+        const result = data.candidates[0].content.parts[0].text;
+
+        document.getElementById('resultText').textContent = result;
+        document.getElementById('resultSection').style.display = 'block';
+        document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth' });
+      } catch (err) {
+        alert('Failed to generate bio. Please try again.\n' + err.message);
+      } finally {
+        btn.disabled = false;
+        btnText.textContent = 'Generate LinkedIn Bio';
+        spinner.style.display = 'none';
+      }
+    }
+
+    function copyResult() {
+      const text = document.getElementById('resultText').textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        const copyBtn = document.querySelector('.copy-btn');
+        const original = copyBtn.textContent;
+        copyBtn.textContent = 'Copied!';
+        setTimeout(() => { copyBtn.textContent = original; }, 2000);
+      }).catch(() => {
+        alert('Could not copy. Please select and copy manually.');
+      });
+    }
+  </script>
+</body>
+</html>

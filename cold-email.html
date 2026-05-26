@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cold Email Generator | AI Tool Apps</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <a href="index.html" class="nav-brand">AI Tool Apps</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="cover-letter.html">Cover Letter</a></li>
+      <li><a href="linkedin-bio.html">LinkedIn Bio</a></li>
+      <li><a href="cold-email.html" class="active">Cold Email</a></li>
+    </ul>
+  </nav>
+
+  <main class="container">
+    <div class="page-header">
+      <h1>Cold Email Generator</h1>
+      <p class="subtitle">Write personalized cold outreach emails that get replies — no spam language, clear CTA.</p>
+    </div>
+
+    <div class="form-card">
+      <div class="form-group">
+        <label for="senderName">Your Name &amp; Role</label>
+        <input type="text" id="senderName" placeholder="e.g., Alex Chen, Freelance UX Designer" />
+      </div>
+
+      <div class="form-group">
+        <label for="target">Target Person / Company</label>
+        <input type="text" id="target" placeholder="e.g., Jane Smith, Head of Marketing at Acme Corp" />
+      </div>
+
+      <div class="form-group">
+        <label for="goal">Goal of the Email</label>
+        <input type="text" id="goal" placeholder="e.g., book a 15-min call, pitch my freelance services" />
+      </div>
+
+      <div class="form-group">
+        <label for="valueProp">Your Value Proposition</label>
+        <textarea id="valueProp" rows="4" placeholder="e.g., I helped 3 similar companies reduce churn by 20%"></textarea>
+      </div>
+
+      <button class="generate-btn" id="generateBtn" onclick="generateEmail()">
+        <span class="btn-text">Generate Cold Email</span>
+        <span class="spinner" id="spinner" style="display:none;"></span>
+      </button>
+    </div>
+
+    <div class="result-section" id="resultSection" style="display:none;">
+      <div class="result-header">
+        <h3>Your Cold Email</h3>
+        <button class="copy-btn" onclick="copyResult()">Copy to Clipboard</button>
+      </div>
+      <div class="result-text" id="resultText"></div>
+
+      <div class="affiliate-section">
+        <h3 class="affiliate-title">Supercharge Your Outreach</h3>
+        <div class="affiliate-grid">
+          <div class="affiliate-card">
+            <h4>Otter.ai</h4>
+            <p>Auto-transcribe your sales calls. Never miss a follow-up action item.</p>
+            <a href="OTTER_AFFILIATE_LINK" target="_blank" class="affiliate-btn">Try Otter.ai Free &rarr;</a>
+          </div>
+          <div class="affiliate-card">
+            <h4>Notion</h4>
+            <p>Track your outreach pipeline. Know exactly who to follow up with and when.</p>
+            <a href="NOTION_AFFILIATE_LINK" target="_blank" class="affiliate-btn">Get Notion Free &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>&copy; 2024 AI Tool Apps. Powered by Gemini AI.</p>
+  </footer>
+
+  <script>
+    const GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=AIzaSyA2biR9mJGY4K_W5SdNbhgO_MKCQz4-w8g';
+
+    async function generateEmail() {
+      const senderName = document.getElementById('senderName').value.trim();
+      const target = document.getElementById('target').value.trim();
+      const goal = document.getElementById('goal').value.trim();
+      const valueProp = document.getElementById('valueProp').value.trim();
+
+      if (!senderName || !target || !goal || !valueProp) {
+        alert('Please fill in all fields before generating.');
+        return;
+      }
+
+      const btn = document.getElementById('generateBtn');
+      const btnText = btn.querySelector('.btn-text');
+      const spinner = document.getElementById('spinner');
+
+      btn.disabled = true;
+      btnText.textContent = 'Generating...';
+      spinner.style.display = 'inline-block';
+
+      const prompt = `Write a concise cold email from ${senderName} to ${target}. Goal: ${goal}. Value prop: ${valueProp}. Keep it under 150 words. Subject line included. Personalized, no spam language, clear CTA.`;
+
+      try {
+        const response = await fetch(GEMINI_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }]
+          })
+        });
+
+        if (!response.ok) throw new Error(`API error: ${response.status}`);
+
+        const data = await response.json();
+        const result = data.candidates[0].content.parts[0].text;
+
+        document.getElementById('resultText').textContent = result;
+        document.getElementById('resultSection').style.display = 'block';
+        document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth' });
+      } catch (err) {
+        alert('Failed to generate email. Please try again.\n' + err.message);
+      } finally {
+        btn.disabled = false;
+        btnText.textContent = 'Generate Cold Email';
+        spinner.style.display = 'none';
+      }
+    }
+
+    function copyResult() {
+      const text = document.getElementById('resultText').textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        const copyBtn = document.querySelector('.copy-btn');
+        const original = copyBtn.textContent;
+        copyBtn.textContent = 'Copied!';
+        setTimeout(() => { copyBtn.textContent = original; }, 2000);
+      }).catch(() => {
+        alert('Could not copy. Please select and copy manually.');
+      });
+    }
+  </script>
+</body>
+</html>
