@@ -4,555 +4,114 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AI Cover Letter Generator — Free Tool</title>
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, sans-serif;
-      background: #f5f7fa;
-      color: #1a1a2e;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
-
-    /* NAV */
-    nav {
-      background: #ffffff;
-      border-bottom: 1px solid #e2e8f0;
-      padding: 0 24px;
-      height: 60px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
-    }
-
-    .nav-brand {
-      font-size: 1.1rem;
-      font-weight: 700;
-      color: #4f46e5;
-      text-decoration: none;
-      letter-spacing: -0.3px;
-    }
-
-    .nav-links {
-      display: flex;
-      gap: 8px;
-      list-style: none;
-    }
-
-    .nav-links a {
-      text-decoration: none;
-      color: #4a5568;
-      font-size: 0.875rem;
-      padding: 6px 12px;
-      border-radius: 6px;
-      transition: background 0.15s, color 0.15s;
-    }
-
-    .nav-links a:hover {
-      background: #f0f0ff;
-      color: #4f46e5;
-    }
-
-    .nav-links a.active {
-      background: #ede9fe;
-      color: #4f46e5;
-      font-weight: 600;
-    }
-
-    /* MAIN */
-    main {
-      flex: 1;
-      padding: 48px 24px 64px;
-    }
-
-    .container {
-      max-width: 720px;
-      margin: 0 auto;
-    }
-
-    .hero {
-      text-align: center;
-      margin-bottom: 36px;
-    }
-
-    .hero h1 {
-      font-size: 2.25rem;
-      font-weight: 800;
-      color: #1a1a2e;
-      letter-spacing: -0.5px;
-      margin-bottom: 12px;
-    }
-
-    .hero h1 span {
-      color: #4f46e5;
-    }
-
-    .hero p {
-      font-size: 1.05rem;
-      color: #6b7280;
-      max-width: 520px;
-      margin: 0 auto;
-      line-height: 1.6;
-    }
-
-    /* FORM CARD */
-    .form-card {
-      background: #ffffff;
-      border-radius: 16px;
-      padding: 36px;
-      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
-      margin-bottom: 32px;
-    }
-
-    .form-group {
-      margin-bottom: 20px;
-    }
-
-    .form-group label {
-      display: block;
-      font-size: 0.875rem;
-      font-weight: 600;
-      color: #374151;
-      margin-bottom: 6px;
-    }
-
-    .form-group input,
-    .form-group textarea {
-      width: 100%;
-      padding: 12px 14px;
-      border: 1.5px solid #d1d5db;
-      border-radius: 8px;
-      font-size: 0.95rem;
-      color: #1a1a2e;
-      background: #fafafa;
-      transition: border-color 0.15s, box-shadow 0.15s;
-      font-family: inherit;
-    }
-
-    .form-group input:focus,
-    .form-group textarea:focus {
-      outline: none;
-      border-color: #4f46e5;
-      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
-      background: #fff;
-    }
-
-    .form-group textarea {
-      min-height: 120px;
-      resize: vertical;
-      line-height: 1.5;
-    }
-
-    .form-group input.error,
-    .form-group textarea.error {
-      border-color: #ef4444;
-    }
-
-    .field-error {
-      color: #ef4444;
-      font-size: 0.78rem;
-      margin-top: 4px;
-      display: none;
-    }
-
-    .field-error.visible {
-      display: block;
-    }
-
-    .generate-btn {
-      width: 100%;
-      padding: 14px;
-      background: #4f46e5;
-      color: #fff;
-      font-size: 1rem;
-      font-weight: 700;
-      border: none;
-      border-radius: 10px;
-      cursor: pointer;
-      transition: background 0.15s, transform 0.1s;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-    }
-
-    .generate-btn:hover:not(:disabled) {
-      background: #4338ca;
-      transform: translateY(-1px);
-    }
-
-    .generate-btn:disabled {
-      opacity: 0.7;
-      cursor: not-allowed;
-    }
-
-    /* SPINNER */
-    .spinner {
-      width: 18px;
-      height: 18px;
-      border: 2.5px solid rgba(255,255,255,0.3);
-      border-top-color: #ffffff;
-      border-radius: 50%;
-      animation: spin 0.7s linear infinite;
-      display: none;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    .generate-btn.loading .spinner { display: inline-block; }
-    .generate-btn.loading .btn-text::after { content: '...'; }
-
-    /* RESULT SECTION */
-    .result-section {
-      display: none;
-      background: #ffffff;
-      border-radius: 16px;
-      padding: 36px;
-      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
-      margin-bottom: 32px;
-    }
-
-    .result-section.visible { display: block; }
-
-    .result-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 20px;
-    }
-
-    .result-header h3 {
-      font-size: 1.15rem;
-      font-weight: 700;
-      color: #1a1a2e;
-    }
-
-    .copy-btn {
-      padding: 8px 18px;
-      background: #f3f4f6;
-      color: #374151;
-      border: 1.5px solid #d1d5db;
-      border-radius: 8px;
-      font-size: 0.875rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.15s, border-color 0.15s;
-    }
-
-    .copy-btn:hover {
-      background: #e5e7eb;
-      border-color: #9ca3af;
-    }
-
-    .copy-btn.copied {
-      background: #d1fae5;
-      border-color: #6ee7b7;
-      color: #065f46;
-    }
-
-    .result-text {
-      width: 100%;
-      min-height: 260px;
-      padding: 16px;
-      border: 1.5px solid #e5e7eb;
-      border-radius: 8px;
-      font-size: 0.92rem;
-      color: #374151;
-      line-height: 1.75;
-      font-family: inherit;
-      background: #fafafa;
-      resize: vertical;
-    }
-
-    .error-message {
-      color: #b91c1c;
-      background: #fef2f2;
-      border: 1px solid #fecaca;
-      border-radius: 8px;
-      padding: 12px 16px;
-      font-size: 0.9rem;
-    }
-
-    /* AFFILIATE SECTION */
-    .affiliate-section {
-      display: none;
-      margin-bottom: 32px;
-    }
-
-    .affiliate-section.visible { display: block; }
-
-    .affiliate-section h3 {
-      font-size: 1.1rem;
-      font-weight: 700;
-      color: #1a1a2e;
-      margin-bottom: 16px;
-      text-align: center;
-    }
-
-    .affiliate-cards {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-    }
-
-    @media (max-width: 520px) {
-      .affiliate-cards { grid-template-columns: 1fr; }
-    }
-
-    .affiliate-card {
-      background: #ffffff;
-      border-radius: 12px;
-      padding: 24px;
-      box-shadow: 0 2px 12px rgba(0,0,0,0.07);
-      border: 1px solid #e5e7eb;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .affiliate-card h4 {
-      font-size: 1rem;
-      font-weight: 700;
-      color: #1a1a2e;
-    }
-
-    .affiliate-card p {
-      font-size: 0.875rem;
-      color: #6b7280;
-      line-height: 1.5;
-      flex: 1;
-    }
-
-    .affiliate-btn {
-      display: inline-block;
-      padding: 10px 16px;
-      background: #4f46e5;
-      color: #fff;
-      border-radius: 8px;
-      text-decoration: none;
-      font-size: 0.875rem;
-      font-weight: 600;
-      text-align: center;
-      transition: background 0.15s;
-    }
-
-    .affiliate-btn:hover {
-      background: #4338ca;
-    }
-
-    /* FOOTER */
-    footer {
-      background: #1a1a2e;
-      color: #a0aec0;
-      text-align: center;
-      padding: 28px 24px;
-      font-size: 0.85rem;
-    }
-
-    footer a {
-      color: #818cf8;
-      text-decoration: none;
-    }
-
-    footer a:hover {
-      text-decoration: underline;
-    }
-
-    @media (max-width: 600px) {
-      .hero h1 { font-size: 1.65rem; }
-      .form-card, .result-section { padding: 24px 20px; }
-      nav { padding: 0 16px; }
-      .nav-links { gap: 4px; }
-      .nav-links a { padding: 6px 8px; font-size: 0.8rem; }
-    }
-  </style>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
-  <!-- NAV -->
   <nav>
-    <a href="index.html" class="nav-brand">AI Tool Apps</a>
-    <ul class="nav-links">
-      <li><a href="index.html">Home</a></li>
-      <li><a href="cover-letter.html" class="active">Cover Letter</a></li>
-      <li><a href="resume-reviewer.html">Resume Reviewer</a></li>
-      <li><a href="interview-prep.html">Interview Prep</a></li>
-    </ul>
+    <div class="nav-inner">
+      <a href="index.html" class="nav-brand">AI<span>Tools</span></a>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="cover-letter.html" class="active">Cover Letter</a></li>
+        <li><a href="linkedin-bio.html">LinkedIn Bio</a></li>
+        <li><a href="cold-email.html">Cold Email</a></li>
+      </ul>
+    </div>
   </nav>
 
-  <!-- MAIN -->
-  <main>
-    <div class="container">
+  <main class="container">
 
-      <div class="hero">
-        <h1>AI <span>Cover Letter</span> Generator</h1>
-        <p>Create a professional, tailored cover letter in seconds. Just enter the job details and let AI do the writing.</p>
-      </div>
-
-      <!-- FORM CARD -->
-      <div class="form-card">
-        <form id="coverLetterForm" novalidate>
-          <div class="form-group">
-            <label for="jobTitle">Job Title <span style="color:#ef4444">*</span></label>
-            <input type="text" id="jobTitle" placeholder="e.g. Senior Product Manager" autocomplete="off">
-            <div class="field-error" id="jobTitleError">Please enter the job title.</div>
-          </div>
-
-          <div class="form-group">
-            <label for="companyName">Company Name <span style="color:#ef4444">*</span></label>
-            <input type="text" id="companyName" placeholder="e.g. Stripe" autocomplete="off">
-            <div class="field-error" id="companyNameError">Please enter the company name.</div>
-          </div>
-
-          <div class="form-group">
-            <label for="background">Your Background <span style="color:#ef4444">*</span></label>
-            <textarea id="background" placeholder="Briefly describe your experience, skills, and why you're a great fit. e.g. 5 years in B2B SaaS, led growth from $2M to $15M ARR, strong in data analysis and cross-functional leadership."></textarea>
-            <div class="field-error" id="backgroundError">Please describe your background.</div>
-          </div>
-
-          <button type="submit" class="generate-btn" id="generateBtn">
-            <span class="spinner"></span>
-            <span class="btn-text">Generate Cover Letter</span>
-          </button>
-        </form>
-      </div>
-
-      <!-- RESULT SECTION -->
-      <div class="result-section" id="resultSection">
-        <div class="result-header">
-          <h3>Your Cover Letter</h3>
-          <button class="copy-btn" id="copyBtn">Copy</button>
-        </div>
-        <textarea class="result-text" id="resultText" readonly></textarea>
-      </div>
-
-      <!-- AFFILIATE SECTION -->
-      <div class="affiliate-section" id="affiliateSection">
-        <h3>Level Up Your Job Search</h3>
-        <div class="affiliate-cards">
-          <div class="affiliate-card">
-            <h4>LinkedIn Premium</h4>
-            <p>Get noticed by recruiters. Premium members get 3x more profile views.</p>
-            <a href="LINKEDIN_PREMIUM_AFFILIATE_LINK" target="_blank" class="affiliate-btn">Try Free for 1 Month →</a>
-          </div>
-          <div class="affiliate-card">
-            <h4>Notion</h4>
-            <p>Organize your job search. Track applications, interviews, and follow-ups.</p>
-            <a href="NOTION_AFFILIATE_LINK" target="_blank" class="affiliate-btn">Get Notion Free →</a>
-          </div>
-        </div>
-      </div>
-
+    <div class="page-header">
+      <h1>AI Cover Letter Generator</h1>
+      <p>Create a professional, tailored cover letter in seconds. Enter the job details and let AI craft a compelling letter for you.</p>
     </div>
+
+    <div class="form-card">
+      <div class="form-group">
+        <label for="jobTitle">Job Title <span class="required">*</span></label>
+        <input type="text" id="jobTitle" placeholder="e.g. Senior Product Manager">
+      </div>
+
+      <div class="form-group">
+        <label for="companyName">Company Name <span class="required">*</span></label>
+        <input type="text" id="companyName" placeholder="e.g. Stripe">
+      </div>
+
+      <div class="form-group">
+        <label for="background">Your Background <span class="required">*</span></label>
+        <textarea id="background" rows="5" placeholder="Briefly describe your experience, skills, and why you're a great fit. e.g. 5 years in B2B SaaS, led growth from $2M to $15M ARR, strong in data analysis and cross-functional leadership."></textarea>
+      </div>
+
+      <div class="error-message" id="errorMessage"></div>
+
+      <button class="btn btn-primary" id="generateBtn" onclick="generateCoverLetter()">
+        <span class="spinner" id="spinner"></span>
+        <span class="btn-text" id="btnText">Generate Cover Letter</span>
+      </button>
+    </div>
+
+    <div class="result-section" id="resultSection">
+      <div class="result-header">
+        <h2>Your Cover Letter</h2>
+        <button class="copy-btn" id="copyBtn" onclick="copyResult()">Copy</button>
+      </div>
+      <div class="result-text" id="resultText"></div>
+    </div>
+
+    <div class="affiliate-section" id="affiliateSection" style="display:none;">
+      <h2>Level Up Your Job Search</h2>
+      <p>Tools used by top job seekers to land interviews faster.</p>
+      <div class="affiliate-grid">
+        <div class="affiliate-card">
+          <div class="affiliate-card-name">LinkedIn Premium</div>
+          <div class="affiliate-card-desc">Get noticed by recruiters. Premium members get 3x more profile views.</div>
+          <a href="LINKEDIN_PREMIUM_AFFILIATE_LINK" target="_blank" class="btn btn-cta">Try Free for 1 Month →</a>
+        </div>
+        <div class="affiliate-card">
+          <div class="affiliate-card-name">Notion</div>
+          <div class="affiliate-card-desc">Organize your job search. Track applications, interviews, and follow-ups.</div>
+          <a href="NOTION_AFFILIATE_LINK" target="_blank" class="btn btn-cta">Get Notion Free →</a>
+        </div>
+      </div>
+    </div>
+
   </main>
 
-  <!-- FOOTER -->
   <footer>
-    <p>&copy; 2026 AI Tool Apps &mdash; Free AI-powered productivity tools. |
-      <a href="index.html">Home</a> &middot;
-      <a href="cover-letter.html">Cover Letter</a> &middot;
-      <a href="resume-reviewer.html">Resume Reviewer</a> &middot;
-      <a href="interview-prep.html">Interview Prep</a>
-    </p>
+    <p>&copy; 2026 AI Tool Apps. Powered by Gemini AI.</p>
   </footer>
 
   <script>
-    const API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=AIzaSyA2biR9mJGY4K_W5SdNbhgO_MKCQz4-w8g';
+    const GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=AIzaSyA2biR9mJGY4K_W5SdNbhgO_MKCQz4-w8g';
 
-    const form = document.getElementById('coverLetterForm');
-    const generateBtn = document.getElementById('generateBtn');
-    const resultSection = document.getElementById('resultSection');
-    const resultText = document.getElementById('resultText');
-    const affiliateSection = document.getElementById('affiliateSection');
-    const copyBtn = document.getElementById('copyBtn');
+    async function generateCoverLetter() {
+      const jobTitle = document.getElementById('jobTitle').value.trim();
+      const companyName = document.getElementById('companyName').value.trim();
+      const background = document.getElementById('background').value.trim();
+      const errorEl = document.getElementById('errorMessage');
 
-    function getVal(id) {
-      return document.getElementById(id).value.trim();
-    }
+      errorEl.textContent = '';
+      errorEl.classList.remove('visible');
 
-    function setError(fieldId, errorId, show) {
-      const field = document.getElementById(fieldId);
-      const err = document.getElementById(errorId);
-      if (show) {
-        field.classList.add('error');
-        err.classList.add('visible');
-      } else {
-        field.classList.remove('error');
-        err.classList.remove('visible');
+      if (!jobTitle || !companyName || !background) {
+        errorEl.textContent = 'Please fill in all fields before generating.';
+        errorEl.classList.add('visible');
+        return;
       }
-    }
 
-    function validateForm() {
-      const jobTitle = getVal('jobTitle');
-      const companyName = getVal('companyName');
-      const background = getVal('background');
-      let valid = true;
+      const btn = document.getElementById('generateBtn');
+      const btnText = document.getElementById('btnText');
+      const spinner = document.getElementById('spinner');
 
-      setError('jobTitle', 'jobTitleError', !jobTitle);
-      setError('companyName', 'companyNameError', !companyName);
-      setError('background', 'backgroundError', !background);
-
-      if (!jobTitle || !companyName || !background) valid = false;
-      return valid;
-    }
-
-    function setLoading(isLoading) {
-      if (isLoading) {
-        generateBtn.classList.add('loading');
-        generateBtn.disabled = true;
-      } else {
-        generateBtn.classList.remove('loading');
-        generateBtn.disabled = false;
-      }
-    }
-
-    function showResult(text, isError = false) {
-      if (isError) {
-        resultText.style.display = 'none';
-        let errDiv = document.getElementById('errorMessage');
-        if (!errDiv) {
-          errDiv = document.createElement('div');
-          errDiv.id = 'errorMessage';
-          errDiv.className = 'error-message';
-          resultSection.appendChild(errDiv);
-        }
-        errDiv.textContent = text;
-        errDiv.style.display = 'block';
-        affiliateSection.classList.remove('visible');
-      } else {
-        resultText.style.display = 'block';
-        resultText.value = text;
-        const errDiv = document.getElementById('errorMessage');
-        if (errDiv) errDiv.style.display = 'none';
-        affiliateSection.classList.add('visible');
-      }
-      resultSection.classList.add('visible');
-      resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    form.addEventListener('submit', async function(e) {
-      e.preventDefault();
-
-      if (!validateForm()) return;
-
-      const jobTitle = getVal('jobTitle');
-      const companyName = getVal('companyName');
-      const background = getVal('background');
+      btn.disabled = true;
+      btnText.textContent = 'Generating...';
+      spinner.classList.add('active');
 
       const prompt = `Write a professional cover letter for a ${jobTitle} position at ${companyName}. The applicant's background: ${background}. Make it compelling, specific, and under 350 words. Format with proper paragraphs.`;
 
-      setLoading(true);
-
       try {
-        const response = await fetch(API_URL, {
+        const response = await fetch(GEMINI_API_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -566,23 +125,27 @@
         }
 
         const data = await response.json();
-        const generatedText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        const result = data.candidates[0].content.parts[0].text;
 
-        if (!generatedText) {
-          throw new Error('No content returned from API. Please try again.');
-        }
-
-        showResult(generatedText);
+        document.getElementById('resultText').textContent = result;
+        document.getElementById('resultSection').classList.add('visible');
+        document.getElementById('affiliateSection').style.display = 'block';
+        document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth' });
       } catch (err) {
-        showResult('Error: ' + (err.message || 'Something went wrong. Please try again.'), true);
+        errorEl.textContent = 'Failed to generate cover letter. Please try again. ' + (err.message || '');
+        errorEl.classList.add('visible');
       } finally {
-        setLoading(false);
+        btn.disabled = false;
+        btnText.textContent = 'Generate Cover Letter';
+        spinner.classList.remove('active');
       }
-    });
+    }
 
-    copyBtn.addEventListener('click', function() {
-      const text = resultText.value;
+    function copyResult() {
+      const text = document.getElementById('resultText').textContent;
       if (!text) return;
+
+      const copyBtn = document.getElementById('copyBtn');
 
       navigator.clipboard.writeText(text).then(() => {
         copyBtn.textContent = 'Copied!';
@@ -592,9 +155,12 @@
           copyBtn.classList.remove('copied');
         }, 2000);
       }).catch(() => {
-        // Fallback for older browsers
-        resultText.select();
+        const range = document.createRange();
+        range.selectNode(document.getElementById('resultText'));
+        window.getSelection().removeAllRanges();
+        window.getSelection().addRange(range);
         document.execCommand('copy');
+        window.getSelection().removeAllRanges();
         copyBtn.textContent = 'Copied!';
         copyBtn.classList.add('copied');
         setTimeout(() => {
@@ -602,17 +168,7 @@
           copyBtn.classList.remove('copied');
         }, 2000);
       });
-    });
-
-    // Clear field errors on input
-    ['jobTitle', 'companyName', 'background'].forEach(function(id) {
-      document.getElementById(id).addEventListener('input', function() {
-        const errorId = id + 'Error';
-        if (this.value.trim()) {
-          setError(id, errorId, false);
-        }
-      });
-    });
+    }
   </script>
 
 </body>
