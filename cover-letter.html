@@ -5,6 +5,81 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AI Cover Letter Generator — Free Tool</title>
   <link rel="stylesheet" href="styles.css">
+  <style>
+    .section-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: rgba(255,255,255,0.4);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin: 28px 0 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 640px) { .form-row { grid-template-columns: 1fr; } }
+    .input-tabs {
+      display: flex;
+      gap: 0;
+      margin-bottom: 14px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.1);
+      width: fit-content;
+    }
+    .tab-btn {
+      padding: 8px 18px;
+      background: rgba(255,255,255,0.04);
+      border: none;
+      color: rgba(255,255,255,0.5);
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.18s;
+      border-right: 1px solid rgba(255,255,255,0.08);
+    }
+    .tab-btn:last-child { border-right: none; }
+    .tab-btn.active { background: #6366f1; color: #fff; }
+    .tab-btn:hover:not(.active) { background: rgba(255,255,255,0.09); color: #fff; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .file-upload-area {
+      border: 2px dashed rgba(255,255,255,0.15);
+      border-radius: 10px;
+      padding: 28px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      color: rgba(255,255,255,0.5);
+    }
+    .file-upload-area:hover { border-color: #6366f1; background: rgba(99,102,241,0.05); }
+    .file-upload-area input[type="file"] { display: none; }
+    .file-icon { font-size: 28px; margin-bottom: 8px; }
+    .file-name { margin-top: 8px; font-size: 13px; color: #6366f1; font-weight: 500; }
+    .fetch-row { display: flex; gap: 10px; align-items: flex-start; }
+    .fetch-row input { flex: 1; }
+    .fetch-btn {
+      padding: 11px 16px;
+      background: rgba(99,102,241,0.15);
+      border: 1px solid rgba(99,102,241,0.35);
+      color: #818cf8;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      white-space: nowrap;
+      transition: all 0.18s;
+      flex-shrink: 0;
+    }
+    .fetch-btn:hover { background: rgba(99,102,241,0.25); color: #fff; }
+    .fetch-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .fetch-status { font-size: 12px; margin-top: 6px; color: rgba(255,255,255,0.35); }
+    .fetch-status.ok { color: #4ade80; }
+    .fetch-status.err { color: #f87171; }
+    .hint { font-size: 12px; color: rgba(255,255,255,0.3); margin-top: 6px; }
+  </style>
 </head>
 <body>
 
@@ -24,23 +99,88 @@
 
     <div class="page-header">
       <h1>AI Cover Letter Generator</h1>
-      <p>Create a professional, tailored cover letter in seconds. Enter the job details and let AI craft a compelling letter for you.</p>
+      <p>Upload your resume and job description — get a complete, tailored cover letter in seconds. No sign-up required.</p>
     </div>
 
     <div class="form-card">
-      <div class="form-group">
-        <label for="jobTitle">Job Title <span class="required">*</span></label>
-        <input type="text" id="jobTitle" placeholder="e.g. Senior Product Manager">
+
+      <!-- Personal Info -->
+      <div class="section-label">Your Information</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="fullName">Full Name <span class="required">*</span></label>
+          <input type="text" id="fullName" placeholder="Jane Smith">
+        </div>
+        <div class="form-group">
+          <label for="email">Email <span class="required">*</span></label>
+          <input type="email" id="email" placeholder="jane@example.com">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="phone">Phone</label>
+          <input type="tel" id="phone" placeholder="+1 (555) 000-0000">
+        </div>
+        <div class="form-group">
+          <label for="location">City, State</label>
+          <input type="text" id="location" placeholder="San Francisco, CA">
+        </div>
       </div>
 
-      <div class="form-group">
-        <label for="companyName">Company Name <span class="required">*</span></label>
-        <input type="text" id="companyName" placeholder="e.g. Stripe">
+      <!-- Job Description -->
+      <div class="section-label">Job Description</div>
+      <div class="input-tabs">
+        <button class="tab-btn active" onclick="switchTab('jd','paste',this)">Paste Text</button>
+        <button class="tab-btn" onclick="switchTab('jd','url',this)">Job URL</button>
+        <button class="tab-btn" onclick="switchTab('jd','pdf',this)">Upload PDF</button>
       </div>
 
-      <div class="form-group">
-        <label for="background">Your Background <span class="required">*</span></label>
-        <textarea id="background" rows="5" placeholder="Briefly describe your experience, skills, and why you're a great fit. e.g. 5 years in B2B SaaS, led growth from $2M to $15M ARR, strong in data analysis and cross-functional leadership."></textarea>
+      <div id="jd-paste" class="tab-panel active">
+        <div class="form-group">
+          <textarea id="jdText" rows="6" placeholder="Paste the full job description here..."></textarea>
+        </div>
+      </div>
+
+      <div id="jd-url" class="tab-panel">
+        <div class="form-group">
+          <div class="fetch-row">
+            <input type="url" id="jdUrl" placeholder="https://jobs.company.com/posting/...">
+            <button class="fetch-btn" id="fetchJdBtn" onclick="fetchJD()">Fetch</button>
+          </div>
+          <div class="fetch-status" id="jdFetchStatus"></div>
+          <div class="hint">Works with most public job boards (LinkedIn, Indeed, Greenhouse, Lever, etc.)</div>
+        </div>
+      </div>
+
+      <div id="jd-pdf" class="tab-panel">
+        <div class="file-upload-area" onclick="document.getElementById('jdPdfInput').click()">
+          <div class="file-icon">📄</div>
+          <div>Click to upload job description PDF</div>
+          <div class="file-name" id="jdPdfName">No file selected</div>
+          <input type="file" id="jdPdfInput" accept=".pdf" onchange="handleFile('jdPdfInput','jdPdfName','jd')">
+        </div>
+      </div>
+
+      <!-- Resume -->
+      <div class="section-label">Your Resume / Background</div>
+      <div class="input-tabs">
+        <button class="tab-btn active" onclick="switchTab('resume','paste',this)">Paste Text</button>
+        <button class="tab-btn" onclick="switchTab('resume','pdf',this)">Upload PDF</button>
+      </div>
+
+      <div id="resume-paste" class="tab-panel active">
+        <div class="form-group">
+          <textarea id="resumeText" rows="6" placeholder="Paste your resume, CV, or LinkedIn About section here.&#10;&#10;No resume? Just describe your experience:&#10;e.g. 5 years in B2B SaaS sales, closed $4M ARR in 2024, managed a team of 6, expert in Salesforce and HubSpot..."></textarea>
+        </div>
+      </div>
+
+      <div id="resume-pdf" class="tab-panel">
+        <div class="file-upload-area" onclick="document.getElementById('resumePdfInput').click()">
+          <div class="file-icon">📋</div>
+          <div>Click to upload your resume PDF</div>
+          <div class="file-name" id="resumePdfName">No file selected</div>
+          <input type="file" id="resumePdfInput" accept=".pdf" onchange="handleFile('resumePdfInput','resumePdfName','resume')">
+        </div>
       </div>
 
       <div class="error-message" id="errorMessage"></div>
@@ -83,57 +223,154 @@
   </footer>
 
   <script>
-    const GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=AIzaSyA2biR9mJGY4K_W5SdNbhgO_MKCQz4-w8g';
+    const API_KEY = 'AIzaSyA2biR9mJGY4K_W5SdNbhgO_MKCQz4-w8g';
+    const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${API_KEY}`;
+
+    const state = { jdTab: 'paste', resumeTab: 'paste', jdBase64: null, resumeBase64: null, fetchedJD: '' };
+
+    function switchTab(group, panel, btn) {
+      document.querySelectorAll(`#${group}-tabs-ref .tab-btn, #${group}-tabs-ref + .input-tabs .tab-btn`).forEach(b => b.classList.remove('active'));
+      btn.parentElement.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      ['paste','url','pdf'].forEach(p => {
+        const el = document.getElementById(`${group}-${p}`);
+        if (el) el.classList.remove('active');
+      });
+      document.getElementById(`${group}-${panel}`).classList.add('active');
+      if (group === 'jd') state.jdTab = panel;
+      else state.resumeTab = panel;
+    }
+
+    function handleFile(inputId, nameId, group) {
+      const file = document.getElementById(inputId).files[0];
+      if (!file) return;
+      document.getElementById(nameId).textContent = file.name;
+      const reader = new FileReader();
+      reader.onload = e => {
+        const b64 = e.target.result.split(',')[1];
+        if (group === 'jd') state.jdBase64 = b64;
+        else state.resumeBase64 = b64;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function fetchJD() {
+      const url = document.getElementById('jdUrl').value.trim();
+      if (!url) return;
+      const btn = document.getElementById('fetchJdBtn');
+      const status = document.getElementById('jdFetchStatus');
+      btn.disabled = true;
+      btn.textContent = 'Fetching...';
+      status.textContent = 'Fetching job posting...';
+      status.className = 'fetch-status';
+      try {
+        const proxy = `https://corsproxy.io/?url=${encodeURIComponent(url)}`;
+        const resp = await fetch(proxy);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const html = await resp.text();
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        doc.querySelectorAll('script,style,nav,footer,header,aside').forEach(el => el.remove());
+        const text = (doc.body?.innerText || '').replace(/\s{3,}/g, '\n\n').trim().slice(0, 10000);
+        if (text.length < 50) throw new Error('Page content too short — try pasting instead');
+        state.fetchedJD = text;
+        status.textContent = `✓ Fetched (${text.length} chars)`;
+        status.className = 'fetch-status ok';
+      } catch (err) {
+        state.fetchedJD = '';
+        status.textContent = `✗ ${err.message}. Try pasting the text instead.`;
+        status.className = 'fetch-status err';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Fetch';
+      }
+    }
+
+    function showError(msg) {
+      const el = document.getElementById('errorMessage');
+      el.textContent = msg;
+      el.classList.add('visible');
+    }
 
     async function generateCoverLetter() {
-      const jobTitle = document.getElementById('jobTitle').value.trim();
-      const companyName = document.getElementById('companyName').value.trim();
-      const background = document.getElementById('background').value.trim();
+      const fullName = document.getElementById('fullName').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const location = document.getElementById('location').value.trim();
       const errorEl = document.getElementById('errorMessage');
-
       errorEl.textContent = '';
       errorEl.classList.remove('visible');
 
-      if (!jobTitle || !companyName || !background) {
-        errorEl.textContent = 'Please fill in all fields before generating.';
-        errorEl.classList.add('visible');
-        return;
+      if (!fullName || !email) { showError('Please enter your name and email.'); return; }
+
+      const parts = [];
+
+      const today = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+      parts.push({ text: `You are an expert cover letter writer. Write a complete, industry-standard business cover letter.
+
+APPLICANT:
+Name: ${fullName}
+Email: ${email}${phone ? '\nPhone: ' + phone : ''}${location ? '\nLocation: ' + location : ''}
+Date: ${today}
+
+Requirements:
+- Full business letter format: contact header (name, email, phone, location, date), salutation, 3-4 body paragraphs, professional closing
+- Address "Dear Hiring Manager," unless a specific recruiter name appears in the JD
+- Extract the actual company name from the JD — do NOT use placeholder brackets
+- Tailor every paragraph to specific requirements from the JD and match them to the applicant's experience
+- Confident, professional tone — no generic filler like "I am writing to express my interest"
+- Body under 400 words
+- Close with "Sincerely," followed by the applicant's full name
+
+Use the job description and resume/background provided below:` });
+
+      if (state.jdTab === 'paste') {
+        const t = document.getElementById('jdText').value.trim();
+        if (!t) { showError('Please paste the job description.'); return; }
+        parts.push({ text: `\n\nJOB DESCRIPTION:\n${t}` });
+      } else if (state.jdTab === 'url') {
+        if (!state.fetchedJD) { showError('Please fetch the job URL first, or switch to Paste Text.'); return; }
+        parts.push({ text: `\n\nJOB DESCRIPTION (fetched from URL):\n${state.fetchedJD}` });
+      } else {
+        if (!state.jdBase64) { showError('Please upload the job description PDF.'); return; }
+        parts.push({ text: '\n\nJOB DESCRIPTION (PDF attached):' });
+        parts.push({ inline_data: { mime_type: 'application/pdf', data: state.jdBase64 } });
+      }
+
+      if (state.resumeTab === 'paste') {
+        const t = document.getElementById('resumeText').value.trim();
+        if (!t) { showError('Please paste your resume or background.'); return; }
+        parts.push({ text: `\n\nAPPLICANT RESUME / BACKGROUND:\n${t}` });
+      } else {
+        if (!state.resumeBase64) { showError('Please upload your resume PDF.'); return; }
+        parts.push({ text: '\n\nAPPLICANT RESUME (PDF attached):' });
+        parts.push({ inline_data: { mime_type: 'application/pdf', data: state.resumeBase64 } });
       }
 
       const btn = document.getElementById('generateBtn');
       const btnText = document.getElementById('btnText');
       const spinner = document.getElementById('spinner');
-
       btn.disabled = true;
       btnText.textContent = 'Generating...';
       spinner.classList.add('active');
 
-      const prompt = `Write a professional cover letter for a ${jobTitle} position at ${companyName}. The applicant's background: ${background}. Make it compelling, specific, and under 350 words. Format with proper paragraphs.`;
-
       try {
-        const response = await fetch(GEMINI_API_URL, {
+        const resp = await fetch(GEMINI_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }]
-          })
+          body: JSON.stringify({ contents: [{ parts }] })
         });
-
-        if (!response.ok) {
-          const errData = await response.json().catch(() => ({}));
-          throw new Error(errData.error?.message || `API error ${response.status}`);
+        if (!resp.ok) {
+          const e = await resp.json().catch(() => ({}));
+          throw new Error(e.error?.message || `API error ${resp.status}`);
         }
-
-        const data = await response.json();
+        const data = await resp.json();
         const result = data.candidates[0].content.parts[0].text;
-
         document.getElementById('resultText').textContent = result;
         document.getElementById('resultSection').classList.add('visible');
         document.getElementById('affiliateSection').style.display = 'block';
         document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth' });
       } catch (err) {
-        errorEl.textContent = 'Failed to generate cover letter. Please try again. ' + (err.message || '');
-        errorEl.classList.add('visible');
+        showError('Generation failed. Please try again. ' + (err.message || ''));
       } finally {
         btn.disabled = false;
         btnText.textContent = 'Generate Cover Letter';
@@ -144,16 +381,11 @@
     function copyResult() {
       const text = document.getElementById('resultText').textContent;
       if (!text) return;
-
       const copyBtn = document.getElementById('copyBtn');
-
       navigator.clipboard.writeText(text).then(() => {
         copyBtn.textContent = 'Copied!';
         copyBtn.classList.add('copied');
-        setTimeout(() => {
-          copyBtn.textContent = 'Copy';
-          copyBtn.classList.remove('copied');
-        }, 2000);
+        setTimeout(() => { copyBtn.textContent = 'Copy'; copyBtn.classList.remove('copied'); }, 2000);
       }).catch(() => {
         const range = document.createRange();
         range.selectNode(document.getElementById('resultText'));
@@ -162,11 +394,7 @@
         document.execCommand('copy');
         window.getSelection().removeAllRanges();
         copyBtn.textContent = 'Copied!';
-        copyBtn.classList.add('copied');
-        setTimeout(() => {
-          copyBtn.textContent = 'Copy';
-          copyBtn.classList.remove('copied');
-        }, 2000);
+        setTimeout(() => { copyBtn.textContent = 'Copy'; }, 2000);
       });
     }
   </script>
