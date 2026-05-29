@@ -165,12 +165,24 @@
       <div class="section-label">Your Resume / Background</div>
       <div class="input-tabs">
         <button class="tab-btn active" onclick="switchTab('resume','paste',this)">Paste Text</button>
+        <button class="tab-btn" onclick="switchTab('resume','url',this)">Profile URL</button>
         <button class="tab-btn" onclick="switchTab('resume','pdf',this)">Upload PDF</button>
       </div>
 
       <div id="resume-paste" class="tab-panel active">
         <div class="form-group">
           <textarea id="resumeText" rows="6" placeholder="Paste your resume, CV, or LinkedIn About section here.&#10;&#10;No resume? Just describe your experience:&#10;e.g. 5 years in B2B SaaS sales, closed $4M ARR in 2024, managed a team of 6, expert in Salesforce and HubSpot..."></textarea>
+        </div>
+      </div>
+
+      <div id="resume-url" class="tab-panel">
+        <div class="form-group">
+          <div class="fetch-row">
+            <input type="url" id="resumeUrl" placeholder="https://linkedin.com/in/yourprofile or personal website...">
+            <button class="fetch-btn" id="fetchResumeBtn" onclick="fetchResume()">Fetch</button>
+          </div>
+          <div class="fetch-status" id="resumeFetchStatus"></div>
+          <div class="hint">Works with LinkedIn profiles, personal websites, or any public bio page.</div>
         </div>
       </div>
 
@@ -226,7 +238,7 @@
     const API_KEY = 'AIzaSyA2biR9mJGY4K_W5SdNbhgO_MKCQz4-w8g';
     const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${API_KEY}`;
 
-    const state = { jdTab: 'paste', resumeTab: 'paste', jdBase64: null, resumeBase64: null, fetchedJD: '' };
+    const state = { jdTab: 'paste', resumeTab: 'paste', jdBase64: null, resumeBase64: null, fetchedJD: '', fetchedResume: '' };
 
     function switchTab(group, panel, btn) {
       document.querySelectorAll(`#${group}-tabs-ref .tab-btn, #${group}-tabs-ref + .input-tabs .tab-btn`).forEach(b => b.classList.remove('active'));
@@ -252,6 +264,37 @@
         else state.resumeBase64 = b64;
       };
       reader.readAsDataURL(file);
+    }
+
+    async function fetchResume() {
+      const url = document.getElementById('resumeUrl').value.trim();
+      if (!url) return;
+      const btn = document.getElementById('fetchResumeBtn');
+      const status = document.getElementById('resumeFetchStatus');
+      btn.disabled = true;
+      btn.textContent = 'Fetching...';
+      status.textContent = 'Fetching profile page...';
+      status.className = 'fetch-status';
+      try {
+        const proxy = `https://corsproxy.io/?url=${encodeURIComponent(url)}`;
+        const resp = await fetch(proxy);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const html = await resp.text();
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        doc.querySelectorAll('script,style,nav,footer,header,aside').forEach(el => el.remove());
+        const text = (doc.body?.innerText || '').replace(/\s{3,}/g, '\n\n').trim().slice(0, 10000);
+        if (text.length < 50) throw new Error('Page content too short — try pasting instead');
+        state.fetchedResume = text;
+        status.textContent = `✓ Fetched (${text.length} chars)`;
+        status.className = 'fetch-status ok';
+      } catch (err) {
+        state.fetchedResume = '';
+        status.textContent = `✗ ${err.message}. Try pasting the text instead.`;
+        status.className = 'fetch-status err';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Fetch';
+      }
     }
 
     async function fetchJD() {
@@ -340,6 +383,9 @@ Use the job description and resume/background provided below:` });
         const t = document.getElementById('resumeText').value.trim();
         if (!t) { showError('Please paste your resume or background.'); return; }
         parts.push({ text: `\n\nAPPLICANT RESUME / BACKGROUND:\n${t}` });
+      } else if (state.resumeTab === 'url') {
+        if (!state.fetchedResume) { showError('Please fetch your profile URL first, or switch to Paste Text.'); return; }
+        parts.push({ text: `\n\nAPPLICANT PROFILE (fetched from URL):\n${state.fetchedResume}` });
       } else {
         if (!state.resumeBase64) { showError('Please upload your resume PDF.'); return; }
         parts.push({ text: '\n\nAPPLICANT RESUME (PDF attached):' });
